@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { KanbanSquare, Plus } from "lucide-react";
 import { RecentWorkspaces } from "./_components/RecentWorkspaces";
+import WorkspaceDialog from "@/components/WorkspaceDialog";
 
 const RECENT_COUNT = 4;
 
@@ -52,10 +53,13 @@ const DashboardPage = async() => {
                   </Link>
                 </Button>
               )}
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Plus className="size-4" />
-                    Novo workspace
+
+              <WorkspaceDialog trigger={ 
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <Plus className="size-4" />
+                      Novo workspace
                 </Button>
+              } />
             </div>
           </div>
 
