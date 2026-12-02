@@ -15,6 +15,9 @@ import { Input } from "./ui/input";
 import { useUpgradeDialog } from "./UpgradeDialog";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
+import { useFetch } from "@/hooks/use-fetch";
+import { createWorkspace } from "@/actions/workspace";
+import { UPGRADE_REASONS } from "@/lib/plan-limits";
 
 const WorkspaceDialog = ({ trigger }: { trigger: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
@@ -40,7 +43,16 @@ function WorkspaceForm({ onDone }: { onDone: () => void }) {
 
   const openUpgrade = useUpgradeDialog();
 
-  const handleSubmit = async () => {};
+  const { fn: createWorkspaceFn, loading } = useFetch(createWorkspace);
+
+  const handleSubmit = async () => {
+    if (loading) return;
+    const result = await createWorkspaceFn(name, description);
+    if (!result) return;
+    onDone();
+    if ("limit" in result) return openUpgrade(UPGRADE_REASONS[result.limit]);
+    router.push(`/workspace/${result.workspace.id}`);
+  };
 
   return (
     <>
@@ -68,7 +80,9 @@ function WorkspaceForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <DialogFooter>
-        <Button onClick={handleSubmit}>Criar</Button>
+        <Button onClick={handleSubmit} disabled={Boolean(loading) || !name.trim()}>
+          {loading ? "Criando..." : "Criar Workspace"}
+        </Button>
       </DialogFooter>
     </>
   );
