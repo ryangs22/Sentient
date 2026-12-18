@@ -2,6 +2,7 @@
 
 import { createWorkspace } from "@/actions/workspace";
 import { Button } from "@/components/ui/button";
+import { MicButton } from "@/components/MicButton";
 import { useUpgradeDialog } from "@/components/UpgradeDialog";
 import { useFetch } from "@/hooks/use-fetch";
 import { UPGRADE_REASONS } from "@/lib/plan-limits";
@@ -24,14 +25,14 @@ const PLACEHOLDER_EXAMPLES = [
   "Ex.: Criar o roadmap de lançamento de um micro-SaaS em 4 semanas...",
   "Ex.: Modelar um sistema de agendamentos com notificações automáticas...",
   "Ex.: Definir a arquitetura de APIs e filas para processamento de pagamentos...",
-  "Ex.: Esboce a topologia de microservices com mensageria e documente os contratos de eventos...",
   "Ex.: Planejar a estrutura de um painel financeiro com relatórios e metas...",
   "Ex.: Mapear a jornada de checkout e recuperação de carrinho de um e-commerce...",
   "Ex.: Organizar o escopo técnico e as telas de um CRM para equipes comerciais...",
   "Ex.: Desenhar o fluxo de upload, processamento e busca de documentos com IA...",
+  "Ex.: Desenhe o diagrama de arquitetura de um sistema de reservas e escreva a spec da API...",
   "Ex.: Mapeie no canvas o fluxo de estados de um pedido e documente as regras de negócio...",
   "Ex.: Crie um mapa mental das entidades do meu SaaS e gere a documentação do schema...",
-  "Ex.: Desenhe o diagrama de arquitetura de um sistema de reservas e escreva a spec da API...",
+  "Ex.: Esboce a topologia de microservices com mensageria e documente os contratos de eventos...",
 ];
 
 // "desenhar schema de blog: users, posts..." -> "Desenhar schema de blog: users, posts", cortado na palavra.
@@ -119,6 +120,7 @@ export function DashboardPrompt() {
           <div className="mt-1 flex items-center justify-between gap-2 pl-2">
             <span className="text-xs text-muted-foreground/70">Shift + Enter para nova linha</span>
             <div className="flex items-center gap-1.5">
+              <MicButton value={prompt} onChange={setPrompt} disabled={busy} className="rounded-full" />
               <Button
                 size="icon"
                 onClick={handleSubmit}
