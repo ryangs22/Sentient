@@ -16,37 +16,82 @@ import { useUpgradeDialog } from "./UpgradeDialog";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { useFetch } from "@/hooks/use-fetch";
-import { createWorkspace } from "@/actions/workspace";
+import { createWorkspace, updateWorkspace } from "@/actions/workspace";
 import { UPGRADE_REASONS } from "@/lib/plan-limits";
 
-const WorkspaceDialog = ({ trigger }: { trigger: React.ReactNode }) => {
-  const [open, setOpen] = useState(false);
+type EditableWorkspace = {
+  id: string;
+  name: string;
+  description: string | null;
+};
+
+type WorkspaceDialogProps = {
+  trigger?: React.ReactNode;
+  workspace?: EditableWorkspace;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+const WorkspaceDialog = ({
+  trigger,
+  workspace,
+  open: controlledOpen,
+  onOpenChange,
+}: WorkspaceDialogProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Criar um Workspace</DialogTitle>
+          <DialogTitle>
+            {workspace ? "Editar Workspace" : "Criar um Workspace"}
+          </DialogTitle>
         </DialogHeader>
 
-        <WorkspaceForm onDone={() => setOpen(false)} />
+        <WorkspaceForm
+          key={workspace?.id ?? "new"}
+          workspace={workspace}
+          onDone={() => setOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );
 };
 
-function WorkspaceForm({ onDone }: { onDone: () => void }) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+function WorkspaceForm({
+  workspace,
+  onDone,
+}: {
+  workspace?: EditableWorkspace;
+  onDone: () => void;
+}) {
+  const [name, setName] = useState(workspace?.name ?? "");
+  const [description, setDescription] = useState(workspace?.description ?? "");
   const router = useRouter();
 
   const openUpgrade = useUpgradeDialog();
 
-  const { fn: createWorkspaceFn, loading } = useFetch(createWorkspace);
+  const { fn: createWorkspaceFn, loading: isCreating } = useFetch(createWorkspace);
+  const { fn: updateWorkspaceFn, loading: isUpdating } = useFetch(updateWorkspace);
+  const loading = Boolean(workspace ? isUpdating : isCreating);
 
   const handleSubmit = async () => {
-    if (loading) return;
+    if (loading || !name.trim()) return;
+
+    if (workspace) {
+      const result = await updateWorkspaceFn(workspace.id, name, description);
+      if (!result) return;
+      onDone();
+      return;
+    }
+
     const result = await createWorkspaceFn(name, description);
     if (!result) return;
     onDone();
@@ -80,8 +125,14 @@ function WorkspaceForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       <DialogFooter>
-        <Button onClick={handleSubmit} disabled={Boolean(loading) || !name.trim()}>
-          {loading ? "Criando..." : "Criar Workspace"}
+        <Button onClick={handleSubmit} disabled={loading || !name.trim()}>
+          {workspace
+            ? loading
+              ? "Salvando..."
+              : "Salvar alterações"
+            : loading
+              ? "Criando..."
+              : "Criar Workspace"}
         </Button>
       </DialogFooter>
     </>
