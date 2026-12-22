@@ -10,6 +10,8 @@ import { EditableWorkspaceName } from "./_components/EditableWorkspaceName";
 import { Button } from "@/components/ui/button";
 import PlanButton from "@/components/PlanButton";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import CanvasEditor from "./_components/CanvasEditor";
+import { TLEditorSnapshot } from "tldraw";
 
 type ViewMode = "doc" | "canvas" | "both";
 
@@ -98,9 +100,10 @@ const WorkspacePage = async ({
 
           {showCanvas && (
             <ResizablePanel defaultSize={75} minSize={20}>
-              <div className="p-6 text-sm text-muted-foreground">
-                Canvas em breve
-              </div>
+              <CanvasEditor
+                workspaceId={id}
+                initialSnapshot={workspace.canvas?.content as TLEditorSnapshot | null}
+              />
             </ResizablePanel>
           )}
         </ResizablePanelGroup>
