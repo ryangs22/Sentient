@@ -12,6 +12,7 @@ import {
   UserRecordType,
   DefaultToolbar,
   DefaultToolbarContent,
+  DefaultHelperButtons,
   inlineBase64AssetStore,
   defaultShapeUtils,
   defaultBindingUtils,
@@ -40,6 +41,12 @@ const components: TLComponents = {
     <DefaultToolbar orientation="vertical">
       <DefaultToolbarContent />
     </DefaultToolbar>
+  ),
+  // Afasta o botão "Voltar ao conteúdo" da barra horizontal superior e da barra vertical à esquerda.
+  HelperButtons: (props) => (
+    <div className="mt-2 ml-16 w-fit">
+      <DefaultHelperButtons {...props} />
+    </div>
   ),
 };
 
@@ -137,7 +144,7 @@ const CanvasEditor = ({
   return (
     // isolate mantém as camadas de z-index alto do tldraw dentro do canvas, para que modais renderizem acima delas.
     // Desce a barra de ferramentas para não colar nas ações rápidas superiores (! sobrescreve o tldraw.css).
-    <div className="isolate h-full [&_.tlui-main-toolbar--vertical]:top-14!">
+    <div className="isolate h-full [&_.tlui-main-toolbar--vertical]:top-16!">
       <Tldraw
         store={store}
         user={currentUser}
