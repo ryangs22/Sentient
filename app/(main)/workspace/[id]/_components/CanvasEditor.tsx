@@ -24,21 +24,47 @@ import { useSync, useSyncDemo } from "@tldraw/sync";
 import "tldraw/tldraw.css";
 import { saveCanvasContent } from "@/actions/canvas";
 import type { Prisma } from "@/lib/generated/prisma/client";
+import { EntityTableShapeUtil } from "@/components/EntityTable/EntityTableShapeUtil";
+import { AddEntityTableButton } from "@/components/EntityTable/AddEntityTableButton";
+import { snapArrowBindingToRow } from "@/components/EntityTable/snapArrowToRow";
 import { useWorkspaceEditors } from "@/components/WorkspaceEditorsContext";
 import { colorForUser } from "@/lib/utils";
 
-// Salva assim que o desenho pausa por 1 segundo, para evitar sobrecarregar o servidor com atualizações a cada traço.
-// A store do tldraw já é a fonte da verdade no cliente durante a sessão ativa.
 const SAVE_DEBOUNCE_MS = 1000;
 
-// Um canvas mais limpo de página única: sem painel de estilo, menu de páginas ou menu principal, e uma barra de ferramentas
-// vertical à esquerda com o nosso botão de adicionar tabela.
+const shapeUtils = [EntityTableShapeUtil];
+
+// Nosso próprio servidor de sync (o Cloudflare Worker em tldraw-sync/). Sem ele, usa o servidor
+// público de demonstração do tldraw: bom para testes, mas as salas são públicas e são apagadas.
+const SYNC_URL = process.env.NEXT_PUBLIC_TLDRAW_SYNC_URL;
+
+// Diferente do useSyncDemo, o useSync não adiciona as shapes nativas do tldraw sozinho.
+// Criado uma única vez aqui: um novo array a cada render faria o useSync recriar a store em loop.
+const syncShapeUtils = [...defaultShapeUtils, ...shapeUtils];
+
+type SyncOptions = { roomId: string; users?: Parameters<typeof useSyncDemo>[0]["users"] };
+
+// Escolhido uma vez no carregamento, para ser sempre o mesmo hook. Imagens ficam salvas na sala.
+const useCanvasSync = SYNC_URL
+  ? ({ roomId, users }: SyncOptions) =>
+      useSync({
+        uri: `${SYNC_URL}/connect/${roomId}`,
+        assets: inlineBase64AssetStore,
+        shapeUtils: syncShapeUtils,
+        bindingUtils: defaultBindingUtils,
+        users,
+      })
+  : ({ roomId, users }: SyncOptions) => useSyncDemo({ roomId, shapeUtils, users });
+
+// Um canvas mais limpo de página única: sem painel de estilo, menu de páginas ou menu principal,
+// e uma barra de ferramentas vertical à esquerda com o botão de adicionar tabela.
 const components: TLComponents = {
   StylePanel: null,
   PageMenu: null,
   MainMenu: null,
   Toolbar: () => (
     <DefaultToolbar orientation="vertical">
+      <AddEntityTableButton />
       <DefaultToolbarContent />
     </DefaultToolbar>
   ),
@@ -50,13 +76,13 @@ const components: TLComponents = {
   ),
 };
 
-const CanvasEditor = ({
+export function CanvasEditor({
   workspaceId,
   initialSnapshot,
 }: {
   workspaceId: string;
   initialSnapshot: TLEditorSnapshot | null;
-}) => {
+}) {
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { setCanvasEditor } = useWorkspaceEditors();
   const { user } = useUser();
@@ -82,7 +108,7 @@ const CanvasEditor = ({
   }, [userId, userName, userImageUrl]);
 
   // A identidade do próprio editor (menu de pessoas, seu próprio cursor) é separada do que é sincronizado —
-  // fixa o nome e a cor com os dados do Clerk também, mantendo todas as outras preferências do localStorage do tldraw.
+  // fixa o nome e a cor com os dados do Clerk também, mantendo as outras preferências do localStorage do tldraw.
   const currentUser = useMemo(() => {
     if (!userId) return undefined;
     return createTLCurrentUser({
@@ -96,7 +122,7 @@ const CanvasEditor = ({
   }, [userId, userName]);
 
   // O salvamento automático no Postgres abaixo também repopula uma sala que começa vazia.
-  const store = useSyncDemo({ roomId: `sentient-${workspaceId}`, users });
+  const store = useCanvasSync({ roomId: `sentient-${workspaceId}`, users });
 
   const handleMount = (editor: Editor) => {
     setCanvasEditor(editor);
@@ -123,8 +149,6 @@ const CanvasEditor = ({
     );
 
     // Setas desenhadas em uma tabela ERD encaixam na linha mais próxima (veja snapArrowToRow.ts).
-    // Descomente quando o arquivo snapArrowToRow.ts for criado e importado.
-    /*
     editor.store.listen(
       (entry) => {
         for (const record of Object.values(entry.changes.added)) {
@@ -135,7 +159,6 @@ const CanvasEditor = ({
       },
       { source: "user", scope: "all" }
     );
-    */
 
     // Limpa ao desmontar (ex.: ao alternar para a visualização Documento) para que nada mantenha um editor descartado.
     return () => setCanvasEditor(null);
@@ -151,11 +174,11 @@ const CanvasEditor = ({
         onMount={handleMount}
         components={components}
         colorScheme="dark"
-        //shapeUtils={shapeUtils}
+        shapeUtils={shapeUtils}
         licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
       />
     </div>
   );
-};
+}
 
 export default CanvasEditor;
