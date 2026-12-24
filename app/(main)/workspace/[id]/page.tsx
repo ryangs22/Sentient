@@ -97,6 +97,9 @@ const WorkspacePage = async ({
                 key={id}
                 workspaceId={id}
                 initialContent={workspace.doc?.content as Block[] | null}
+                initialState={
+                  workspace.doc?.yjsState ? Buffer.from(workspace.doc.yjsState).toString("base64") : null
+                }
               />
             </ResizablePanel>
           )}
