@@ -24,7 +24,7 @@
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@react-pdf/renderer": "^4.9.0",
-    "@supabase/supabase-js": "^2.119.0",
+    "@supabase/supabase-js": "^2.121.0",
     "@tldraw/sync": "^5.7.0",
     "ai": "^7.1.17",
     "class-variance-authority": "^0.7.1",

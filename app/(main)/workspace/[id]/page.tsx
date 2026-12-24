@@ -12,6 +12,8 @@ import PlanButton from "@/components/PlanButton";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import CanvasEditor from "./_components/CanvasEditor";
 import { TLEditorSnapshot } from "tldraw";
+import { Block } from "@blocknote/core";
+import { DocEditor } from "@/components/DocEditorLoader";
 
 type ViewMode = "doc" | "canvas" | "both";
 
@@ -91,9 +93,11 @@ const WorkspacePage = async ({
         <ResizablePanelGroup key={view} orientation="horizontal" className="flex-1">
           {showDoc && (
             <ResizablePanel defaultSize={35} minSize={20}>
-              <div className="p-6 text-sm text-muted-foreground">
-                Documento em breve
-              </div>
+              <DocEditor
+                key={id}
+                workspaceId={id}
+                initialContent={workspace.doc?.content as Block[] | null}
+              />
             </ResizablePanel>
           )}
           {showDoc && showCanvas && <ResizableHandle withHandle />}
