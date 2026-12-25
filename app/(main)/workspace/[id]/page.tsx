@@ -1,5 +1,8 @@
 import { WorkspaceEditorsProvider } from "@/components/WorkspaceEditorsContext";
 import { workspaceOwnerSelect } from "@/lib/billing";
+// TODO: reativar quando components/ShareDialog.tsx for criado:
+// import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
+// import { ShareDialog } from "@/components/ShareDialog";
 import { prisma } from "@/lib/prisma";
 import { canAccessWorkspace } from "@/lib/workspace-access";
 import Link from "next/link";
@@ -8,12 +11,13 @@ import { notFound } from "next/navigation";
 import React from "react";
 import { EditableWorkspaceName } from "./_components/EditableWorkspaceName";
 import { Button } from "@/components/ui/button";
-import PlanButton from "@/components/PlanButton";
+import { PlanButton } from "@/components/PlanButton";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import CanvasEditor from "./_components/CanvasEditor";
 import { TLEditorSnapshot } from "tldraw";
 import { Block } from "@blocknote/core";
 import { DocEditor } from "@/components/DocEditorLoader";
+import { AgentToggleButton } from "./_components/AgentToggleButton";
 
 type ViewMode = "doc" | "canvas" | "both";
 
@@ -26,7 +30,7 @@ const WorkspacePage = async ({
   searchParams,
 }: PageProps<"/workspace/[id]">) => {
   const { id } = await params;
-  const { view: viewParam } = await searchParams;
+  const { view: viewParam, prompt } = await searchParams;
   const view = parseViewMode(viewParam);
 
   // 404 em vez de 403 para que pessoas externas não consigam saber se um ID de workspace existe.
@@ -43,6 +47,9 @@ const WorkspacePage = async ({
     },
   });
   if (!workspace) notFound();
+
+  // TODO: reativar junto com <ShareDialog />:
+  // const entitlements = await getEntitlements(workspaceOwnerId(workspace));
 
   const showDoc = view === "doc" || view === "both";
   const showCanvas = view === "canvas" || view === "both";
@@ -86,7 +93,20 @@ const WorkspacePage = async ({
             ))}
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-2"></div>
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <PlanButton upgradeOnlyWhenOut />
+            {/* <ShareDialog
+              workspaceId={id}
+              workspaceName={workspace.name}
+              initialShareToken={workspace.shareToken}
+              canShare={entitlements.publicSharing}
+              canExportPdf={entitlements.pdfExport}
+            /> */}
+            <AgentToggleButton
+              workspaceId={id}
+              initialPrompt={typeof prompt === "string" ? prompt : undefined}
+            />
+          </div>
         </header>
 
         {/* A key cria um novo grupo de painéis para cada visualização, evitando que um layout antigo seja aplicado aos novos painéis. */}
