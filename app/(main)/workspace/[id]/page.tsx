@@ -1,8 +1,6 @@
 import { WorkspaceEditorsProvider } from "@/components/WorkspaceEditorsContext";
-import { workspaceOwnerSelect } from "@/lib/billing";
-// TODO: reativar quando components/ShareDialog.tsx for criado:
-// import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
-// import { ShareDialog } from "@/components/ShareDialog";
+import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
+import { ShareDialog } from "./_components/ShareDialog";
 import { prisma } from "@/lib/prisma";
 import { canAccessWorkspace } from "@/lib/workspace-access";
 import Link from "next/link";
@@ -48,8 +46,7 @@ const WorkspacePage = async ({
   });
   if (!workspace) notFound();
 
-  // TODO: reativar junto com <ShareDialog />:
-  // const entitlements = await getEntitlements(workspaceOwnerId(workspace));
+  const entitlements = await getEntitlements(workspaceOwnerId(workspace));
 
   const showDoc = view === "doc" || view === "both";
   const showCanvas = view === "canvas" || view === "both";
@@ -95,13 +92,13 @@ const WorkspacePage = async ({
 
           <div className="flex flex-1 items-center justify-end gap-2">
             <PlanButton upgradeOnlyWhenOut />
-            {/* <ShareDialog
+            <ShareDialog
               workspaceId={id}
               workspaceName={workspace.name}
               initialShareToken={workspace.shareToken}
               canShare={entitlements.publicSharing}
               canExportPdf={entitlements.pdfExport}
-            /> */}
+            />
             <AgentToggleButton
               workspaceId={id}
               initialPrompt={typeof prompt === "string" ? prompt : undefined}

@@ -56,7 +56,7 @@ export async function getEntitlements(ownerId: string) {
     isPaid: !!paid,
     promptLimit,
     unlimitedWorkspaces: features.has("unlimited_workspaces"),
-    publicSharing: features.has("public_sharing"),
+    publicSharing: features.has("public_share_links"),
     pdfExport: features.has("pdf_export"),
   };
 }
