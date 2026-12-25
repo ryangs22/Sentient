@@ -14,7 +14,7 @@ import { useUpgradeDialog } from "@/components/UpgradeDialog";
 
 type Editors = { canvasEditor: Editor | null; docEditor: BlockNoteEditor | null };
 
-// Every call must produce an output (even a failure), or the chat waits on it forever.
+// Toda chamada precisa produzir uma saída (mesmo em caso de falha), caso contrário o chat fica aguardando para sempre.
 function runTool({ canvasEditor, docEditor }: Editors, idMap: ShapeIdMap, toolName: string, input: unknown): ToolResult {
   try {
     if (toolName in docToolDefs) {
@@ -38,10 +38,10 @@ export function useWorkspaceAgentChat(workspaceId: string, editors: Editors) {
     editorsRef.current = editors;
   });
 
-  // Built once, so it reads the latest editors on each request: every request (including the
-  // automatic follow-ups after tool calls) carries the current state of both surfaces.
+  // Criado uma única vez, para ler os editores mais recentes a cada requisição: toda requisição (incluindo os
+  // acompanhamentos automáticos após chamadas de ferramentas) carrega o estado atual de ambas as superfícies.
   const [transport] = useState(
-    // The ref is only read when a request is sent, never during render.
+    // A ref só é lida quando uma requisição é enviada, nunca durante o render.
     // eslint-disable-next-line react-hooks/refs
     () =>
       new DefaultChatTransport({
@@ -68,7 +68,7 @@ export function useWorkspaceAgentChat(workspaceId: string, editors: Editors) {
     },
     onToolCall: ({ toolCall }) => {
       const output = runTool(editorsRef.current, idMap.current, toolCall.toolName, toolCall.input);
-      // Not awaited: the SDK checks for the automatic resubmit right after this callback returns.
+      // Sem await: o SDK verifica o reenvio automático logo após o retorno deste callback.
       chat.addToolOutput({
         tool: toolCall.toolName as keyof typeof agentToolDefs,
         toolCallId: toolCall.toolCallId,

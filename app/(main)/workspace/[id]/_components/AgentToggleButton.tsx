@@ -45,7 +45,7 @@ export function AgentToggleButton({ workspaceId, initialPrompt }: { workspaceId:
               alt=""
               width={64}
               height={64}
-              className="h-5 w-5.5 shrink-0 object-fill brightness-0"
+              className="h-5 w-5 shrink-0 object-fill brightness-0"
             />
             Perguntar ao agente
           </>
